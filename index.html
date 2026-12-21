@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Darija Word Map</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:640px;margin:auto;padding:20px;background:#faf7f0;color:#1f2a24}
+h1{color:#0b6b43;margin-bottom:4px}
+input,select{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;font-size:16px;border:1px solid #bbb;border-radius:8px}
+article{background:#fff;border-radius:10px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0002}
+h2{font-size:18px;margin:0 0 6px}
+.empty{color:#777}
+</style>
+</head>
+<body>
+<h1>Darija Word Map</h1>
+<p>How do people say everyday words across Algeria?</p>
+<p id="join"></p>
+<input id="q" type="search" placeholder="Search a word" aria-label="Search a word">
+<select id="w" aria-label="Wilaya"><option value="">All wilayas</option></select>
+<main id="list"></main>
+<script>
+// 1. Paste your Google Form link between the quotes.
+const FORM_LINK = "";
+
+// 2. Add real answers here, one line each, like this:
+// { word: "now", wilaya: "WILAYA NAME", say: "THEIR ANSWER" },
+const ANSWERS = [
+];
+
+const WORDS = ["now","a lot","a little","child","what?","why?","how?","where?","I want","good","beautiful","money","car","house","tomorrow","yesterday","quickly","nothing","okay","look!"];
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+
+if (FORM_LINK) { const a = el("a", "Add the way you say it"); a.href = FORM_LINK; $("join").append(a); }
+[...new Set(ANSWERS.map(a => a.wilaya))].sort().forEach(n => $("w").append(el("option", n)));
+
+function show() {
+  const q = $("q").value.toLowerCase(), w = $("w").value;
+  $("list").replaceChildren();
+  WORDS.filter(word => word.toLowerCase().includes(q) || ANSWERS.some(a => a.word === word && a.say.toLowerCase().includes(q))).forEach(word => {
+    const card = document.createElement("article");
+    card.append(el("h2", word));
+    const found = ANSWERS.filter(a => a.word === word && (!w || a.wilaya === w));
+    found.forEach(a => card.append(el("div", a.wilaya + ": " + a.say)));
+    if (!found.length) card.append(el("div", "No answers yet", "empty"));
+    $("list").append(card);
+  });
+}
+$("q").oninput = show;
+$("w").onchange = show;
+show();
+</script>
+</body>
+</html>
